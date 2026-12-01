@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 9b1f4c2e7a5d4e3f8c6b0a1d2e3f4a5b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - shotClip: {fileID: 8300000, guid: 59bf5a5ea52341d58ae68a00d9ba9e34, type: 3}
+  - wallHitClip: {fileID: 8300000, guid: 770fae66f13f4c37a880ddc87fcb2f63, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData:
+  assetBundleName:
+  assetBundleVariant:

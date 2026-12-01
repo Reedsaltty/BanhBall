@@ -26,7 +26,19 @@ public class GameManager : MonoBehaviour
     [SerializeField] Button nextButton;
     [SerializeField] Button playAgainButton;
 
+    [Header("Title screen")]
+    [Tooltip("Shown once when the game starts")]
+    [SerializeField] GameObject titlePanel;
+    [SerializeField] Button playButton;
+
+    [Header("Sound")]
+    [SerializeField] AudioClip sinkClip;
+    [Tooltip("Played when the last hole is finished")]
+    [SerializeField] AudioClip winClip;
+
     static GameManager instance;
+
+    AudioSource sfx;
 
     int holeIndex;
     int shots;          // shots on the current hole
@@ -55,7 +67,13 @@ public class GameManager : MonoBehaviour
         restartButton.onClick.AddListener(RestartHole);
         nextButton.onClick.AddListener(NextHole);
         playAgainButton.onClick.AddListener(PlayAgain);
+        playButton.onClick.AddListener(StartGame);
         SceneManager.sceneLoaded += OnSceneLoaded;
+
+        sfx = gameObject.AddComponent<AudioSource>();
+        sfx.playOnAwake = false;
+        // Only the first copy gets here, so the title shows once per launch
+        titlePanel.SetActive(true);
     }
 
     void Start()
@@ -87,7 +105,11 @@ public class GameManager : MonoBehaviour
 
         if (shotInput != null) shotInput.OnShot -= OnShot;
         shotInput = FindAnyObjectByType<ShotInput>();
-        if (shotInput != null) shotInput.OnShot += OnShot;
+        if (shotInput != null)
+        {
+            shotInput.OnShot += OnShot;
+            shotInput.enabled = !titlePanel.activeSelf;
+        }
 
         // shortcut: needs P3's Hole.cs (#5). Once it is merged, add here:
         // FindAnyObjectByType<Hole>().OnHoleComplete += CompleteHole;
@@ -109,6 +131,8 @@ public class GameManager : MonoBehaviour
         // A hole needs at least one shot; also stops the Complete hole menu item from scoring 0 shots
         if (winPanel.activeSelf || shots == 0) return;
         if (shotInput != null) shotInput.enabled = false;
+        // One clip only, so the two sounds never play over each other
+        sfx.PlayOneShot(IsLastHole ? winClip : sinkClip);
 
         string result = ScoreName(shots, Hole.par);
         if (IsLastHole) result += $"\n\nCourse: {TotalShots} shots, par {CoursePar()}";
@@ -117,6 +141,12 @@ public class GameManager : MonoBehaviour
         nextButton.gameObject.SetActive(!IsLastHole);
         playAgainButton.gameObject.SetActive(IsLastHole);
         winPanel.SetActive(true);
+    }
+
+    void StartGame()
+    {
+        titlePanel.SetActive(false);
+        if (shotInput != null) shotInput.enabled = true;
     }
 
     void NextHole()
