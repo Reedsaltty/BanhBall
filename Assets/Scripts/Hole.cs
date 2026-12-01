@@ -42,6 +42,13 @@ public class Hole : MonoBehaviour
         StartCoroutine(Sink(ball, center));
     }
 
+    /// <summary>Ready the hole for another try (restart or replay).</summary>
+    public void ResetHole()
+    {
+        StopAllCoroutines();
+        sunk = false;
+    }
+
     IEnumerator Sink(BallController ball, Vector2 center)
     {
         // Lock the ball: no more shots and no more physics
