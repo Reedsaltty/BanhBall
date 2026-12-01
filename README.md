@@ -2,8 +2,6 @@
 
 A simple 2D shooting game made in Unity. Drag back, release, and shoot the ball into the hole. Finish each hole in as few shots as you can.
 
-Visual sample (playable in the browser): https://claude.ai/artifact/QCu9ogES53ZBpVofwQ7C7R
-
 ## How to play
 
 1. Press anywhere on the table and drag **back**, away from where you want the ball to go.
