@@ -31,6 +31,8 @@ public class GameManager : MonoBehaviour
     int holeIndex;
     int shots;          // shots on the current hole
     int finishedShots;  // shots on the holes already left with Next hole
+    int firstHole = -1; // hole the run started on, so the course par only counts holes actually played
+    bool loading;       // a scene load is pending; ignore more button clicks until it finishes
     ShotInput shotInput;
 
     HoleData Hole => holes[holeIndex];
@@ -41,6 +43,9 @@ public class GameManager : MonoBehaviour
     {
         if (instance != null)
         {
+            // Deactivate first: Destroy waits until the end of the frame, and until then this copy's
+            // EventSystem and HUD would run next to the real ones
+            gameObject.SetActive(false);
             Destroy(gameObject);
             return;
         }
@@ -55,6 +60,7 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        if (instance != this) return;
         // Covers the first scene, in case sceneLoaded fired before Awake subscribed. Running twice is harmless.
         SetUpScene(SceneManager.GetActiveScene());
     }
@@ -73,7 +79,9 @@ public class GameManager : MonoBehaviour
         // Opened a hole directly in the editor: start the course from that hole
         int index = Array.FindIndex(holes, h => h.sceneName == scene.name);
         if (index >= 0) holeIndex = index;
+        if (firstHole < 0) firstHole = holeIndex;
 
+        loading = false;
         shots = 0;
         winPanel.SetActive(false);
 
@@ -98,11 +106,12 @@ public class GameManager : MonoBehaviour
     [ContextMenu("Complete hole")]
     public void CompleteHole()
     {
-        if (winPanel.activeSelf) return;
+        // A hole needs at least one shot; also stops the Complete hole menu item from scoring 0 shots
+        if (winPanel.activeSelf || shots == 0) return;
         if (shotInput != null) shotInput.enabled = false;
 
         string result = ScoreName(shots, Hole.par);
-        if (IsLastHole) result += $"\n\nCourse: {TotalShots} shots, par {ParUpTo(holeIndex)}";
+        if (IsLastHole) result += $"\n\nCourse: {TotalShots} shots, par {CoursePar()}";
         resultText.text = result;
 
         nextButton.gameObject.SetActive(!IsLastHole);
@@ -112,36 +121,47 @@ public class GameManager : MonoBehaviour
 
     void NextHole()
     {
+        if (loading || IsLastHole) return;
         finishedShots += shots;
         holeIndex++;
-        SceneManager.LoadScene(Hole.sceneName);
+        LoadHole();
     }
 
     void RestartHole()
     {
+        if (loading) return;
         // Shots on this hole are dropped; finished holes keep their score
-        SceneManager.LoadScene(Hole.sceneName);
+        LoadHole();
     }
 
     void PlayAgain()
     {
+        if (loading) return;
         finishedShots = 0;
         holeIndex = 0;
+        firstHole = 0;
+        LoadHole();
+    }
+
+    void LoadHole()
+    {
+        loading = true;
         SceneManager.LoadScene(Hole.sceneName);
     }
 
     void RefreshHud()
     {
-        holeText.text = $"Hole {holeIndex + 1}/{holes.Length}";
+        holeText.text = $"{Hole.displayName} ({holeIndex + 1}/{holes.Length})";
         parText.text = $"Par {Hole.par}";
         shotsText.text = $"Shots {shots}";
         totalText.text = $"Total {TotalShots}";
     }
 
-    int ParUpTo(int lastIndex)
+    /// <summary>Par of the holes played this run, from the starting hole to the current one.</summary>
+    int CoursePar()
     {
         int sum = 0;
-        for (int i = 0; i <= lastIndex; i++) sum += holes[i].par;
+        for (int i = firstHole; i <= holeIndex; i++) sum += holes[i].par;
         return sum;
     }
 
