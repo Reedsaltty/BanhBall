@@ -32,11 +32,7 @@ public class PowerMeter : MonoBehaviour
 
     void OnEnable()
     {
-        Subscribe();
-    }
-
-    void Start()
-    {
+        // The whole scene is loaded before OnEnable runs, so the ShotInput can be found here
         Subscribe();
     }
 
@@ -63,6 +59,13 @@ public class PowerMeter : MonoBehaviour
 
     void HandleAim(Vector2 direction, float power)
     {
+        // Inside the dead zone no shot fires, so hide the meter like the aim line does
+        if (power <= 0f)
+        {
+            Hide();
+            return;
+        }
+
         float clampedPower = Mathf.Clamp01(power);
         if (meterRoot != null && meterRoot != gameObject && !meterRoot.activeSelf)
         {

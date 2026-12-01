@@ -32,6 +32,7 @@ public class AimLine : MonoBehaviour
     [SerializeField] Color highPowerColor = new Color(0.95f, 0.25f, 0.25f, 0.95f);
 
     LineRenderer line;
+    Material createdMaterial; // only set when this script made the material, so it can clean it up
 
     void Awake()
     {
@@ -46,12 +47,13 @@ public class AimLine : MonoBehaviour
 
     void OnEnable()
     {
+        // The whole scene is loaded before OnEnable runs, so the ShotInput can be found here
         Subscribe();
     }
 
-    void Start()
+    void OnDestroy()
     {
-        Subscribe();
+        if (createdMaterial != null) Destroy(createdMaterial);
     }
 
     void OnDisable()
@@ -110,7 +112,7 @@ public class AimLine : MonoBehaviour
     {
         if (line.sharedMaterial != null) return;
         Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
-        if (shader != null) line.sharedMaterial = new Material(shader);
+        if (shader != null) line.sharedMaterial = createdMaterial = new Material(shader);
     }
 
     /// <summary>Interpolate a 3-stop color ramp (low to mid to high) for normalized power in 0..1.</summary>
