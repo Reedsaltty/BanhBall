@@ -131,8 +131,8 @@ public class GameManager : MonoBehaviour
         // A hole needs at least one shot; also stops the Complete hole menu item from scoring 0 shots
         if (winPanel.activeSelf || shots == 0) return;
         if (shotInput != null) shotInput.enabled = false;
-        sfx.PlayOneShot(sinkClip);
-        if (IsLastHole) sfx.PlayOneShot(winClip);
+        // One clip only, so the two sounds never play over each other
+        sfx.PlayOneShot(IsLastHole ? winClip : sinkClip);
 
         string result = ScoreName(shots, Hole.par);
         if (IsLastHole) result += $"\n\nCourse: {TotalShots} shots, par {CoursePar()}";

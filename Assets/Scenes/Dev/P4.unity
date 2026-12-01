@@ -1199,10 +1199,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8769061541832338804, guid: ef7e7ab78c64545049e559c2bfacaa6d, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1748529840}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef7e7ab78c64545049e559c2bfacaa6d, type: 3}
 --- !u!1 &2000000001
 GameObject:
@@ -1295,30 +1292,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!1 &1748529839 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8769061541832338804, guid: ef7e7ab78c64545049e559c2bfacaa6d, type: 3}
-  m_PrefabInstance: {fileID: 1748529838}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1748529840
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1748529839}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b1f4c2e7a5d4e3f8c6b0a1d2e3f4a5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BallFx
-  shotClip: {fileID: 8300000, guid: 59bf5a5ea52341d58ae68a00d9ba9e34, type: 3}
-  wallHitClip: {fileID: 8300000, guid: 770fae66f13f4c37a880ddc87fcb2f63, type: 3}
-  hardHitSpeed: 12
-  maxSquash: 0.3
-  squashTime: 0.12
-  shadowOffset: {x: 0.06, y: -0.08}
-  shadowColor: {r: 0, g: 0, b: 0, a: 0.35}
 --- !u!1001 &2100000001
 PrefabInstance:
   m_ObjectHideFlags: 0
