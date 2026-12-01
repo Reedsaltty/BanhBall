@@ -18,7 +18,7 @@ Each step is a GitHub issue. Work on them roughly in this order.
 | [#8](https://github.com/Reedsaltty/BanhBall/issues/8) | Art, sound and polish | Art |
 | [#9](https://github.com/Reedsaltty/BanhBall/issues/9) | Build and release | Release |
 
-## Team split (4 people, 2 days)
+## Team split (4 people)
 
 Work is split by system, not by issue order. Each person owns their own prefabs and scripts. Only P1 edits the real game scenes, so nobody fights over a scene file.
 
