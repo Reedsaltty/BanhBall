@@ -46,8 +46,9 @@ public class GameManager : MonoBehaviour
     int firstHole = -1; // hole the run started on, so the course par only counts holes actually played
     bool loading;       // a scene load is pending; ignore more button clicks until it finishes
     ShotInput shotInput;
+    Hole hole;
 
-    HoleData Hole => holes[holeIndex];
+    HoleData CurrentHole => holes[holeIndex];
     bool IsLastHole => holeIndex == holes.Length - 1;
     int TotalShots => finishedShots + shots;
 
@@ -111,9 +112,9 @@ public class GameManager : MonoBehaviour
             shotInput.enabled = !titlePanel.activeSelf;
         }
 
-        // shortcut: needs P3's Hole.cs (#5). Once it is merged, add here:
-        // FindAnyObjectByType<Hole>().OnHoleComplete += CompleteHole;
-        // Until then, test with right-click GameManager > Complete hole in Play mode.
+        if (hole != null) hole.OnHoleComplete -= CompleteHole;
+        hole = FindAnyObjectByType<Hole>();
+        if (hole != null) hole.OnHoleComplete += CompleteHole;
 
         RefreshHud();
     }
@@ -134,7 +135,7 @@ public class GameManager : MonoBehaviour
         // One clip only, so the two sounds never play over each other
         sfx.PlayOneShot(IsLastHole ? winClip : sinkClip);
 
-        string result = ScoreName(shots, Hole.par);
+        string result = ScoreName(shots, CurrentHole.par);
         if (IsLastHole) result += $"\n\nCourse: {TotalShots} shots, par {CoursePar()}";
         resultText.text = result;
 
@@ -176,13 +177,13 @@ public class GameManager : MonoBehaviour
     void LoadHole()
     {
         loading = true;
-        SceneManager.LoadScene(Hole.sceneName);
+        SceneManager.LoadScene(CurrentHole.sceneName);
     }
 
     void RefreshHud()
     {
-        holeText.text = $"{Hole.displayName} ({holeIndex + 1}/{holes.Length})";
-        parText.text = $"Par {Hole.par}";
+        holeText.text = $"{CurrentHole.displayName} ({holeIndex + 1}/{holes.Length})";
+        parText.text = $"Par {CurrentHole.par}";
         shotsText.text = $"Shots {shots}";
         totalText.text = $"Total {TotalShots}";
     }
